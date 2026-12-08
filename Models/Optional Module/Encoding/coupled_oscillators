@@ -1,0 +1,10 @@
+def coupled_oscillators(self,phases,coupling=None):
+        branches=phases.shape[0]
+        if coupling is None:
+            coupling=torch.ones(branches,branches,device=phases.device,dtype=phases.dtype)
+            coupling.fill_diagonal_(0.0)
+            delta=(phases[:None,:,:]-phases[None,:,:,:])
+            interactions=torch.sin(delta)
+            weights=coupling.abs().sum(dim=1,keepdim=True).clamp_min(1e-8)
+            coupled=(interactions*weights[:,:,None,None]).sum(dim=1)
+            return {"phase":phases,"coupling":coupled,"vectors":torch.stack([torch.cos(phases),torch.sin(phases)],dim=-1)}
