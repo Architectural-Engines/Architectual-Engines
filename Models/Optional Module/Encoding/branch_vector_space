@@ -1,0 +1,6 @@
+def branch_vector_space(self,vectors):
+        #vectors:[branches,time,oscillators,2]
+        relative=(vectors[:,None,:,:,:]-vectors[None,:,:,:,:])
+        distance=torch.linalg.vector_norm(relative,dim=-1,keepdim=True)
+        directions=relative/distance.clamp_min(1e-8)
+        return {"relative_vectors":relative,"directions":directions,"distance":distance}
