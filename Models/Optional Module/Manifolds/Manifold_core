@@ -1,0 +1,50 @@
+class Sphere(nn.Module):
+    def __init__(self,radius=1.0):
+        super().__init__()
+        self.register_buffer("radius",torch.tensor(float(radius)))
+    def forward(self,u,v):
+        x=self.radius*torch.sin(v)*torch.cos(u)
+        y=self.radius*torch.sin(v)*torch.sin(u)
+        z=self.radius*torch.cos(v)
+        return torch.stack([x,y,z],dim=-1)
+class Tesseract(nn.module):
+    def __init__(self,scale=1.0):
+        super().__init__()
+        self.register_buffer("scale",torch.tensor(float(scale)))
+    def forward(self, coordinates):
+        return self.scale*torch.tanh(coordinates)
+class N_dimensional(nn.Module):
+    def __init__(self,dimensions):
+        super().__init__()
+        self.dimensions=dimensions
+    def forward(self,coordinates):
+        if coordinates.shape[-1]!=self.dimensions:
+            raise ValueError("Dimension mismatch")
+        return coordinates
+class Torus(nn.Module):
+    def __init__(self,major_radius=2.0,minor_radius=0.5):
+        super().__init__()
+        self.register_buffer("R",torch.tensor(float(major_radius)))
+        self.register_buffer("r",torch.tensor(float(minor_radius)))
+    def forward(self,u,v):
+        x=(self.R+self.r*torch.cos(v))*torch.cos(u)
+        y=(self.R+self.r*torch.cos(v))*torch.sin(u)
+        z=self.r*torch.sin(v)
+        return torch.stack([x,y,z],dim=-1)
+class WaveInteraction(nn.Module):
+    def __init__(self):
+        super().__init__()
+    def forward(self,u,v,wave_a,wave_b):
+        interaction=wave_a*wave_b.conj()
+        real=interaction.real
+        imag=interaction.imag
+        amplitude=torch.abs(wave_a+wave_b).square()
+        return torch.stack([u,v,real,imag,amplitude])
+class Manifold(nn.module):
+    def __init__(self):
+        super().__init__()
+        self.geomerties=nn.ModuleDict({"Torus":Torus(),"Sphere":Sphere(),"WaveInteraction":WaveInteraction(),"Tesseract":Tesseract(),"N-dimensioal":N_dimensional()})
+    def forward(self,geometry,*args):
+        if geometry not in self.geomerties:
+            raise ValueError(f"Unknown Geometry {geometry}")
+        return self.geometries[geometry](*args)
