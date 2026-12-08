@@ -1,0 +1,11 @@
+def branch_encoding(self):
+        t=torch.linspace(0.0,150.0,steps=self.time_steps)
+        freqs=torch.exp(torch.linspace(math.log(1.0),math.log(10.0),self.time_feature_dimension//2,device=t.device,dtype=t.dtype))
+        nominal_dt =(t[-1]-t[0])/(len(t)-1)
+        t_scaled=(t-t[0])/nominal_dt        
+        arg=t_scaled[:,None]*freqs[None,:]
+        feats=torch.cat([torch.sin(arg), torch.cos(arg)],dim=-1)
+        return feats
+
+
+#sinosodal coupling over trajectory steps, scaled, with frequency
